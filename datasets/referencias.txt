@@ -1,0 +1,33 @@
+01_covid_brasil.csv
+Fonte: 
+
+02_covid_italia_san_raffaele.csv
+Fonte: 
+
+03_covid_italia_desio.csv
+Fonte: 
+
+04_covid_italia_bergamo.csv
+Fonte: 
+
+05_covid_equador.csv
+Fonte: 
+
+06_covid_etiopia.csv
+Fonte: 
+
+07_einstein_painel_viral.csv
+Fonte: Hospital Israelita Albert Einstein. Diagnosis of COVID-19 and its clinical spectrum (Kaggle).
+Link: https://www.kaggle.com/datasets/einsteindata4u/covid19
+Espelho CSV: https://github.com/MachineLearnia/Python-Machine-Learning/blob/master/Dataset/dataset.csv
+
+08_dengue_jamalpur.csv
+Fonte: Nirob, M. A. S., Siam, A. K. M. F. K., Bishshash, P., & Assaduzzaman, M. Dengue Fever Hematological Dataset: Clinical Insights for Improved Diagnosis and Patient Management. Mendeley Data, V2.
+DOI: 10.17632/6fsrsk3mb8.2
+Link: https://data.mendeley.com/datasets/6fsrsk3mb8/2
+
+09_dengue_base_local.csv
+Fonte: 
+
+10_malaria_base_local.csv
+Fonte: 
