@@ -21,16 +21,12 @@ Fonte: Hospital Israelita Albert Einstein. Diagnosis of COVID-19 and its clinica
 Link: https://www.kaggle.com/datasets/einsteindata4u/covid19
 Espelho CSV: https://github.com/MachineLearnia/Python-Machine-Learning/blob/master/Dataset/dataset.csv
 
-08_dengue_jamalpur.csv (Dengue: 1.042 pos / 481 neg | 68,4% pos, 31,6% neg)
-Fonte: Nirob, M. A. S., Siam, A. K. M. F. K., Bishshash, P., & Assaduzzaman, M. Dengue Fever Hematological Dataset: Clinical Insights for Improved Diagnosis and Patient Management. Mendeley Data, V2.
-DOI: 10.17632/6fsrsk3mb8.2
-Link: https://data.mendeley.com/datasets/6fsrsk3mb8/2
-
 09_dengue_base_local.csv (Dengue: 913 pos / 1.172 neg | 43,8% pos, 56,2% neg)
-Fonte: 
+Fonte: Sarker Siam, M., Islam, M. R., Assaduzzaman, M., and Mahmud, A. (2025a). Comprehensive hematological profiles and dengue-associated clinical data from Bangladesh: A multivariate dataset for epidemiological and clinical research. Mendeley Data.
 
 10_malaria_base_local.csv (Malária: 1.068 pos / 1.122 neg | 48,8% pos, 51,2% neg)
-Fonte: 
+Fonte: Sarker Siam, M., Islam, M. R., Assaduzzaman, M., and Mahmud, A. (2025b). Malaria-associated clinical data from Bangladesh: A multivariate dataset for epidemiological and clinical research. Mendeley Data, V4. DOI: 10.17632/t8n3z7s89h.4 (Na versão V4 do repositório os autores listados são Morsalin Sarker Siam, Tanjina Rima, Md Rashedul Islam, Shahoriar Syeid e Mirajul Momin.)
+Link: https://doi.org/10.17632/t8n3z7s89h.4
 
 Extras para baixar manualmente se precisar:
 - Klinikum Lippe Detmold (CBC rotina, Zenodo): https://doi.org/10.5281/zenodo.15674541
