@@ -13,7 +13,7 @@ Estrutura criada em `art_hemogramas/` (com Git inicializado):
 - `notebooks/`: notebooks organizados por etapa (`00_`, `01_`, etc.).
 - `src/`: código reutilizável do projeto.
 - `outputs/`: saídas de experimentos e gráficos.
-- `requirements.txt` e `arquitetura_e_diagnostico.md`.
+- `requirements.txt`.
 
 ---
 
