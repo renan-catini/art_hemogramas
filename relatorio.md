@@ -9,10 +9,10 @@ Registro das etapas, decisões e achados ao longo do desenvolvimento do projeto.
 Mudamos o foco de classificadores binários estáticos (doente vs. saudável) para uma arquitetura de rede ART online com pré-inicialização (`warm-start`). O motivo principal é que modelos binários fechados tendem a separar apenas "hemograma alterado vs. normal" ou diferenças entre hospitais, além de falharem quando entra uma doença nova. Com ART online, a ideia é adaptar os protótipos ao fluxo de um hospital, separar clusters puros de zonas de sobreposição e disparar alertas temporais (`CUSUM` ou `EWMA`) quando um grupo novo acumula casos acima do normal.
 
 Estrutura criada em `art_hemogramas/` (com Git inicializado):
-- `datasets/`: 10 arquivos CSV (`01_` a `10_`), sendo 8 cópias intactas das bases locais do projeto e 2 bases públicas baixadas (`07_einstein_painel_viral.csv` e `08_dengue_jamalpur.csv`), acompanhadas de `referencias.txt`.
+- `databases/`: 10 arquivos CSV (`01_` a `10_`), sendo 8 cópias intactas das bases locais do projeto e 2 bases públicas baixadas (`07_einstein_painel_viral.csv` e `08_dengue_jamalpur.csv`), acompanhadas de `referencias.txt`.
 - `notebooks/`: notebooks organizados por etapa (`00_`, `01_`, etc.).
 - `src/`: código reutilizável do projeto.
-- `results/`: saídas de experimentos e gráficos.
+- `outputs/`: saídas de experimentos e gráficos.
 - `requirements.txt` e `arquitetura_e_diagnostico.md`.
 
 ---
