@@ -1,33 +1,37 @@
-01_covid_brasil.csv
+01_covid_brasil.csv (COVID-19: 352 pos / 949 neg | 27,1% pos, 72,9% neg)
 Fonte: 
 
-02_covid_italia_san_raffaele.csv
+02_covid_italia_san_raffaele.csv (COVID-19: 786 pos / 838 neg | 48,4% pos, 51,6% neg)
 Fonte: 
 
-03_covid_italia_desio.csv
+03_covid_italia_desio.csv (COVID-19: 163 pos / 174 neg | 48,4% pos, 51,6% neg)
 Fonte: 
 
-04_covid_italia_bergamo.csv
+04_covid_italia_bergamo.csv (COVID-19: 104 pos / 145 neg | 41,8% pos, 58,2% neg)
 Fonte: 
 
-05_covid_equador.csv
+05_covid_equador.csv (COVID-19: 126 pos / 251 neg | 33,4% pos, 66,6% neg)
 Fonte: 
 
-06_covid_etiopia.csv
+06_covid_etiopia.csv (COVID-19: 200 pos / 0 neg | 100% pos)
 Fonte: 
 
-07_einstein_painel_viral.csv
+07_einstein_painel_viral.csv (Total 5.644: SARS-CoV-2 558 pos / 5.086 neg [9,9% pos]; nos 603 com hemograma: SARS-CoV-2 83 [13,8%], Rinovírus/Enterovírus 98, Influenza B 25, Coronavírus NL63 12, RSV 10, Influenza A 4, outros vírus 19)
 Fonte: Hospital Israelita Albert Einstein. Diagnosis of COVID-19 and its clinical spectrum (Kaggle).
 Link: https://www.kaggle.com/datasets/einsteindata4u/covid19
 Espelho CSV: https://github.com/MachineLearnia/Python-Machine-Learning/blob/master/Dataset/dataset.csv
 
-08_dengue_jamalpur.csv
+08_dengue_jamalpur.csv (Dengue: 1.042 pos / 481 neg | 68,4% pos, 31,6% neg)
 Fonte: Nirob, M. A. S., Siam, A. K. M. F. K., Bishshash, P., & Assaduzzaman, M. Dengue Fever Hematological Dataset: Clinical Insights for Improved Diagnosis and Patient Management. Mendeley Data, V2.
 DOI: 10.17632/6fsrsk3mb8.2
 Link: https://data.mendeley.com/datasets/6fsrsk3mb8/2
 
-09_dengue_base_local.csv
+09_dengue_base_local.csv (Dengue: 913 pos / 1.172 neg | 43,8% pos, 56,2% neg)
 Fonte: 
 
-10_malaria_base_local.csv
+10_malaria_base_local.csv (Malária: 1.068 pos / 1.122 neg | 48,8% pos, 51,2% neg)
 Fonte: 
+
+Extras para baixar manualmente se precisar:
+- Klinikum Lippe Detmold (CBC rotina, Zenodo): https://doi.org/10.5281/zenodo.15674541
+- Vector-borne Burkina Faso (Mendeley Data): buscar "Tabular dataset for AI-based vector-borne disease prediction" em https://data.mendeley.com/
