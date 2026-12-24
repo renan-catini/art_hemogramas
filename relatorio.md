@@ -9,7 +9,9 @@ Registro das etapas, decisões e achados ao longo do desenvolvimento do projeto.
 Mudamos o foco de classificadores binários estáticos (doente vs. saudável) para uma arquitetura de rede ART online com pré-inicialização (`warm-start`). O motivo principal é que modelos binários fechados tendem a separar apenas "hemograma alterado vs. normal" ou diferenças entre hospitais, além de falharem quando entra uma doença nova. Com ART online, a ideia é adaptar os protótipos ao fluxo de um hospital, separar clusters puros de zonas de sobreposição e disparar alertas temporais (`CUSUM` ou `EWMA`) quando um grupo novo acumula casos acima do normal.
 
 Estrutura criada em `art_hemogramas/` (com Git inicializado):
-- `databases/`: 9 arquivos CSV (`01` a `07`, `09` e `10`), sendo 8 cópias intactas das bases locais do projeto e 1 base pública adicional (`07_einstein_painel_viral.csv`), acompanhados de `referencias.txt`.
+- `databases/raw/`: 9 arquivos CSV brutos (`01` a `07`, `09` e `10`), sendo 8 cópias intactas das bases locais do projeto e 1 base pública adicional (`07_einstein_painel_viral.csv`).
+- `databases/processed/`: 9 arquivos CSV limpos gerados por `01_tratamento.ipynb`.
+- `databases/referencias.txt`: registro das fontes de cada conjunto.
 - `notebooks/`: notebooks organizados por etapa (`00_`, `01_`, etc.).
 - `src/`: código reutilizável do projeto.
 - `outputs/`: saídas de experimentos e gráficos.
@@ -53,3 +55,39 @@ Esse resultado confirma a diferença forte entre hospitais e reforça a necessid
 ### 2.4. Pendências abertas para o próximo passo
 1. Definir o critério para as duplicatas internas e para as 503 linhas sobrepostas entre `09_dengue_base_local` e `10_malaria_base_local`.
 2. Construir o notebook `01_tratamento.ipynb` (e funções limpas em `src/`) aplicando as conversões de unidade, limpeza de outliers e padronização por hospital.
+
+---
+
+## 3. Decisões pós-reunião e tratamento das 9 bases (`notebooks/01_tratamento.ipynb`)
+
+### 3.1. Decisões tomadas com os orientadores
+- **Não padronizar por hospital usando controles negativos:** a comparação de médias e desvios (Seção 5 de `00_exploracao.ipynb`) mostrou que "negativo" em pronto-socorro (como nas bases italianas, com `NE` até 75% e `WBC` até 10,4) não representa pessoa saudável. Em vez de forçar z-score por hospital, passamos a comparar médias e desvios padrão (negativos, positivos e base inteira) para selecionar bases compatíveis.
+- **Dois blocos identificados nos dados:**
+  - Bloco ambulatorial (3 doenças com médias e desvios compatíveis nos negativos): `01_covid_brasil`, `09_dengue_base_local` e `10_malaria_base_local`.
+  - Bloco hospitalar italiano (compatíveis entre si, mas com médias bem diferentes de Dengue e Malária): `02_san_raffaele`, `03_desio` e `04_bergamo`.
+- **Escopo do tratamento:** limpar todas as 9 bases de `databases/raw/` individualmente em arquivos separados em `databases/processed/`, mantendo apenas as **8 colunas diretas em comum** (`HGB`, `HCT`, `MCH`, `MCHC`, `WBC`, `PLT`, `NE`, `LY`), mais `alvo` e metadados opcionais (`patient_id`, `Date`, painel viral no Einstein). A análise visual comparando as bases já limpas foi separada em `notebooks/02_selecao_conjuntos.ipynb`.
+- **Sobreposição entre `09_dengue_base_local` e `10_malaria_base_local`:** remover todas as linhas com exames idênticos nas 8 colunas entre os dois arquivos, deixando Dengue e Malária 100% disjuntas.
+- **Escala e prevenção de vazamento:** os 8 arquivos de unidades brutas foram salvos limpos na mesma unidade padrão (`*_tratado.csv`), sem normalizar em `[0, 1]` por conjunto nesta etapa. Normalizar cada base separadamente colocaria cada hospital em uma régua diferente e causaria vazamento antes do split treino/teste; a escala `[0, 1]` para a Fuzzy ART entra no notebook de modelagem, ajustada apenas no treino. A base do Einstein (`07`), que já vem em z-score na origem, foi salva com sufixo distinto (`07_einstein_painel_viral_zscore.csv`) para nunca ser misturada por engano com unidades brutas.
+
+### 3.2. Regras de limpeza e achados da auditoria (`cavecrew-reviewer`)
+- **Limites biológicos (mantidos desativados por enquanto):** o dicionário `LIMITES_BIOLOGICOS` ficou documentado em `01_tratamento.ipynb` com `aplicar_limites=False`, preservando os valores extremos/impossíveis para decisão posterior. Fontes de referência registradas:
+  - `HGB`, `HCT`, `WBC`, `PLT`: Wang, S., McDermott, M. B. A., Chauhan, G., Hughes, M. C., Naumann, T., & Ghassemi, M. (2020). *MIMIC-Extract: A Data Extraction, Preprocessing, and Representation Pipeline for MIMIC-III*. ACM CHIL 2020 (`resources/variable_ranges.csv`: https://github.com/MLforHealth/MIMIC_Extract/blob/master/resources/variable_ranges.csv).
+  - `MCHC`: limite físico de solubilidade da hemoglobina (Bain, Bates & Laffan, *Dacie and Lewis Practical Haematology* / ICSH).
+  - `NE`, `LY`: definição matemática de porcentagem (`0` a `100%` e `NE + LY <= 100,5%`).
+- **Problemas pegos na auditoria do código e corrigidos:**
+  - Linhas internas com os mesmos 8 exames mas rótulos opostos (`0` e `1` ao mesmo tempo): removidas 43 em `09_dengue_base_local`, 78 em `10_malaria_base_local` e 2 em `02_covid_italia_san_raffaele`.
+  - Preservação de `patient_id` nas bases que possuem identificador (`01`, `02`, `05`, `06`, `07`) para evitar vazamento por paciente nos splits futuros.
+
+### 3.3. Resumo final dos 9 CSVs gerados em `databases/processed/`
+
+| Arquivo gerado | Brutas | Nulos | Conflito alvo | Duplicatas | Limites biol. | Sobrep. 09/10 | Finais (Neg / Pos) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `01_covid_brasil_tratado.csv` | 1.301 | 0 | 0 | 1 | 0 | 0 | **1.300** (948 / 352) |
+| `02_covid_italia_san_raffaele_tratado.csv` | 1.624 | 309 | 2 | 13 | 0 | 0 | **1.300** (584 / 716) |
+| `03_covid_italia_desio_tratado.csv` | 337 | 0 | 0 | 0 | 0 | 0 | **337** (174 / 163) |
+| `04_covid_italia_bergamo_tratado.csv` | 249 | 0 | 0 | 0 | 0 | 0 | **249** (145 / 104) |
+| `05_covid_equador_tratado.csv` | 377 | 0 | 0 | 2 | 0 | 0 | **375** (249 / 126) |
+| `06_covid_etiopia_tratado.csv` | 200 | 1 | 0 | 8 | 0 | 0 | **191** (0 / 191) |
+| `07_einstein_painel_viral_zscore.csv` | 5.644 | 5.131 | 0 | 0 | 0 | 0 | **513** (438 / 75) |
+| `09_dengue_base_local_tratado.csv` | 2.085 | 0 | 43 | 20 | 0 | 423 | **1.599** (928 / 671) |
+| `10_malaria_base_local_tratado.csv` | 2.190 | 0 | 78 | 39 | 0 | 423 | **1.650** (849 / 801) |
