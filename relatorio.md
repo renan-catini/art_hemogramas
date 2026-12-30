@@ -91,3 +91,34 @@ Esse resultado confirma a diferença forte entre hospitais e reforça a necessid
 | `07_einstein_painel_viral_zscore.csv` | 5.644 | 5.131 | 0 | 0 | 0 | 0 | **513** (438 / 75) |
 | `09_dengue_base_local_tratado.csv` | 2.085 | 0 | 43 | 20 | 0 | 423 | **1.599** (928 / 671) |
 | `10_malaria_base_local_tratado.csv` | 2.190 | 0 | 78 | 39 | 0 | 423 | **1.650** (849 / 801) |
+
+---
+
+## 4. Compatibilidade das 3 bases e simulação de surtos (`02_selecao_conjuntos.ipynb` e `03_simulacao_surtos.ipynb`)
+
+### 4.1. Simplificação da análise de compatibilidade (`notebooks/02_selecao_conjuntos.ipynb`)
+O notebook foi enxugado para manter apenas as três bases usadas nas simulações (`01_covid_brasil_tratado.csv`, `09_dengue_base_local_tratado.csv` e `10_malaria_base_local_tratado.csv`), com conferência automática de zero valores nulos, `alvo` restrito a `{0, 1}` e zero exames repetidos entre os três pares de bases nas 8 colunas comuns. As médias e desvios padrão (`ddof=1`) nos exames negativos (`alvo == 0`) e na base inteira são resumidos em tabelas e em dois gráficos de média ± desvio padrão, confirmando a compatibilidade de escala entre os três conjuntos.
+
+### 4.2. Protocolo de simulação online com Fuzzy ART (`notebooks/03_simulacao_surtos.ipynb`)
+- **Variáveis de entrada:** 4 marcadores da série branca e plaquetas (`WBC`, `PLT`, `NE`, `LY`), escolhidos após testes preliminares em que reduzir de 8 para 4 colunas zerou os falsos alarmes (`3/30 → 0/30`) e elevou a pureza dos alertas.
+- **Modelo:** Fuzzy ART em NumPy puro (`RHO = 0.75`, `BETA_WS = 0.5`, `EPOCAS_WS = 3`, `ALPHA = 0.001`), com normalização `Min-Max` pura calibrada somente no *warm-start* + *complement coding*. Após o *warm-start*, uma passagem fixa (`beta = 0`) mede a distribuição inicial de clusters sem viés de treino; no monitoramento diário, `beta = 0` preserva os protótipos iniciais permitindo criação de novos grupos para exames inéditos.
+- **Fluxo simétrico (seeds `0` a `9`, 25 exames/dia, sem repetição de pacientes):**
+  - *Warm-start:* `300` exames (`250` negativos misturando as duas bases do cenário + `50` casos da doença de fundo, `0` casos do surto).
+  - *Fase 1 (Dias 1 a 30):* 30 dias estáveis (`21` negativos + `4` fundo/dia) calibrando o limiar (`média + 3 * desvio`) sobre a média móvel de 7 dias (Dias 7 a 30).
+  - *Fase 2 (Dias 31 a 60):* 30 dias de surto crescente (`1 → 12` casos/dia, `180` casos no total) comparados a 30 dias de controle negativo (`0` casos/dia), exigindo 2 dias seguidos acima do limiar.
+- **Sinal monitorado:** soma dos aumentos percentuais na ocupação dos clusters em relação ao *warm-start*.
+
+### 4.3. Resultados finais (10 simulações por cenário, seeds `0` a `9`)
+
+| Cenário | Detecções (30d com surto) | Falsos Alarmes (30d sem surto) | Atraso Médio (dias) | Pureza no Alerta (%) |
+|---|---:|---:|---:|---:|
+| **Dengue** | **8/10** | **0/10** | 23,6 | **63,8%** |
+| **Malária** | **8/10** | **0/10** | 23,0 | **58,0%** |
+| **COVID-19** | **3/10** | **0/10** | 20,3 *(n=3)* | **38,7%** |
+
+- **Perfil hematológico nos grupos em alerta vs. referência do *warm-start* (sem uso de rótulos):**
+  - **Dengue (`n=8`):** `WBC` `7,0 → 5,0`, `PLT` `254,2 → 178,1`, `NE` `54,6 → 47,0`, `LY` `32,2 → 41,1`.
+  - **Malária (`n=8`):** `WBC` `6,5 → 5,5`, `PLT` `242,2 → 149,6`, `NE` `54,1 → 45,4`, `LY` `33,3 → 39,3`.
+  - **COVID-19 (`n=3`):** `WBC` `6,7 → 5,7`, `PLT` `243,2 → 234,1`, `NE` `52,9 → 56,6`, `LY` `33,6 → 31,5`.
+- **Testes auxiliares descartados:** inclusão da razão `NLR = NE / (LY + 0.1)` elevou falsos alarmes (`0/30 → 5/30`) e reduziu pureza na COVID-19 (`38,7% → 14,4%`) devido a valores extremos (`max = 27,2`) sob `Min-Max` puro; redução de `K_LIMIAR` para `2.5` elevou detecções em Dengue/Malária para `9/10` (`18,4d`/`20,2d`), mas introduziu `4/30` falsos alarmes, mantendo-se `RHO = 0.75` e `K_LIMIAR = 3.0` como configuração final.
+
